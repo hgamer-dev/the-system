@@ -1,0 +1,51 @@
+{
+  "name": "HAFIZ MOHD HAMDAN",
+  "age": "18",
+  "weight": "63",
+  "maxRecords": {
+    "pushups": 5,
+    "squats": 5,
+    "abs": 5
+  },
+  "todayTarget": {
+    "pushups": 6,
+    "squats": 6,
+    "abs": 6
+  },
+  "todayProgress": {
+    "pushups": 6,
+    "squats": 6,
+    "abs": 6
+  },
+  "totalReps": {
+    "pushups": 6,
+    "squats": 6,
+    "abs": 6
+  },
+  "personalBest": {
+    "pushups": 5,
+    "squats": 5,
+    "abs": 5
+  },
+  "rank": "E",
+  "streak": 1,
+  "lastActiveDate": "2026-08-14",
+  "dayCompletedToday": true,
+  "waterCount": 8,
+  "sleepHours": 6,
+  "isRestDayToday": false,
+  "lastRestDayUsed": null,
+  "hasSeenIntro": true,
+  "weightLog": [
+    {
+      "date": "2026-08-14",
+      "weight": 63
+    }
+  ],
+  "history": [
+    {
+      "date": "2026-08-14",
+      "status": "completed"
+    }
+  ]
+}

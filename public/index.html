@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="grid-bg"></div>
+<!-- LEVEL UP OVERLAY -->
+  <div id="levelup-overlay" class="levelup-overlay hidden">
+    <div class="levelup-content">
+      <p class="levelup-label">RANK UP</p>
+      <p id="levelup-rank" class="levelup-rank">D</p>
+    </div>
+  </div>
+  <!-- INTRO TUTORIAL MODAL (sirf pehli baar dikhega) -->
+  <div id="intro-modal" class="intro-modal hidden">
+    <div class="intro-box">
+      <h2 class="intro-title">How The System Works</h2>
+      <ul class="intro-list">
+        <li>🎯 Har din tumhare liye ek target set hota hai (Pushups, Squats, Abs)</li>
+        <li>✅ Sab exercises complete karo — target "Today's Quest" mein dikhega</li>
+        <li>🔥 Complete karne pe Streak badhegi, aur agle din ka target thoda tough hoga</li>
+        <li>⚠️ Miss kiya to Streak toot jayegi, aur target aur bhi tough ho jayega</li>
+        <li>🏆 Rank (E→S) tumhare total lifetime reps pe based hai</li>
+        <li>🛌 Genuine rest chahiye? "Rest Day" use karo (week mein 1 baar)</li>
+      </ul>
+      <button class="intro-close-btn" onclick="closeIntro()">Got it, let's begin!</button>
+    </div>
+  </div>
+  <!-- SETTINGS MODAL -->
+  <div id="settings-modal" class="intro-modal hidden">
+    <div class="intro-box">
+      <h2 class="intro-title">Settings</h2>
+      <div class="settings-options">
+        <button class="settings-option-btn" onclick="exportData()">📥 Export My Data</button>
+        <button class="settings-option-btn danger" onclick="confirmReset()">🗑️ Reset App</button>
+      </div>
+      <button class="intro-close-btn" onclick="closeSettings()">Close</button>
+    </div>
+  </div>
+
+  <div class="container">
+
+    <!-- ONBOARDING SCREEN (dikhega sirf pehli baar) -->
+    <div id="onboarding-screen">
+      <h1 class="title">THE SYSTEM</h1>
+      <p class="subtitle">Hunter Registration</p>
+
+      <form id="onboarding-form" class="onboarding-form">
+        <div class="form-group">
+          <label>Name</label>
+          <input type="text" id="name" required placeholder="Enter your name">
+        </div>
+
+        <div class="form-group">
+          <label>Age</label>
+          <input type="number" id="age" required placeholder="18">
+        </div>
+
+        <div class="form-group">
+          <label>Weight (kg)</label>
+          <input type="number" id="weight" required placeholder="63">
+        </div>
+
+        <div class="form-group">
+          <label>Max Pushups (in one go)</label>
+          <input type="number" id="pushups" required placeholder="e.g. 15">
+        </div>
+
+        <div class="form-group">
+          <label>Max Squats (in one go)</label>
+          <input type="number" id="squats" required placeholder="e.g. 20">
+        </div>
+
+        <div class="form-group">
+          <label>Max Abs/Core reps (in one go)</label>
+          <input type="number" id="abs" required placeholder="e.g. 15">
+        </div>
+
+        <button type="submit" class="submit-btn">Begin Awakening</button>
+      </form>
+    </div>
+
+    <!-- STATUS WINDOW (dikhega onboarding ke baad) -->
+    <div id="status-screen" class="hidden">
+      <h1 class="title">THE SYSTEM</h1>
+      <p class="subtitle">Status Window</p>
+      <p id="daily-quote" class="daily-quote"></p>
+
+      <div class="status-box">
+        <p id="message">Loading...</p>
+      </div>
+
+      <div class="rank-display">
+        <span class="rank-label">RANK</span>
+        <span id="rank-value" class="rank-value">E</span>
+      </div>
+
+      <div class="streak-display">
+        🔥 Streak: <span id="streak-value">0</span> days
+      </div>
+
+      <div class="pb-section">
+        <h2 class="pb-title">Personal Bests</h2>
+        <div class="pb-row">
+          <span>Pushups: <span id="pb-pushups">0</span></span>
+          <span>Squats: <span id="pb-squats">0</span></span>
+          <span>Abs: <span id="pb-abs">0</span></span>
+        </div>
+      </div>
+<div class="weight-section">
+        <h2 class="weight-title">Body Log</h2>
+        <div class="weight-input-row">
+          <input type="number" id="weight-input" step="0.1" placeholder="Weight (kg)">
+          <button class="plus-btn" onclick="logWeight()">Save</button>
+        </div>
+        <p id="weight-current" class="weight-current"></p>
+      </div>
+      <div class="history-section">
+        <h2 class="history-title">Recent History</h2>
+        <div id="history-grid" class="history-grid"></div>
+      </div>
+      <div class="rest-day-section">
+        <button id="rest-day-btn" class="rest-day-btn" onclick="markRestDay()">🛌 Mark Today as Rest Day</button>
+        <p id="rest-day-note" class="rest-day-note"></p>
+      </div>
+
+      <div class="tracker-section">
+        <div class="tracker-box">
+          <span class="tracker-label">💧 Water</span>
+          <span class="tracker-value"><span id="water-count">0</span> glasses</span>
+          <button class="plus-btn" onclick="addWater()">+1 Glass</button>
+        </div>
+
+        <div class="tracker-box">
+          <span class="tracker-label">😴 Sleep</span>
+          <div class="sleep-buttons">
+            <button class="sleep-btn" onclick="setSleep(6)">6h</button>
+            <button class="sleep-btn" onclick="setSleep(7)">7h</button>
+            <button class="sleep-btn" onclick="setSleep(8)">8h</button>
+            <button class="sleep-btn" onclick="setSleep(9)">9h+</button>
+          </div>
+          <span id="sleep-display" class="tracker-value"></span>
+        </div>
+      </div>
+
+      <div class="targets-container">
+        <h2 class="targets-title">Today's Quest</h2>
+
+        <div class="target-card" id="pushups-card">
+          <span class="exercise-name">Pushups</span>
+          <span class="exercise-progress"><span id="pushups-done">0</span> / <span id="pushups-target">0</span></span>
+          <button class="plus-btn" onclick="addRep('pushups')">+1</button>
+        </div>
+
+        <div class="target-card" id="squats-card">
+          <span class="exercise-name">Squats</span>
+          <span class="exercise-progress"><span id="squats-done">0</span> / <span id="squats-target">0</span></span>
+          <button class="plus-btn" onclick="addRep('squats')">+1</button>
+        </div>
+
+        <div class="target-card" id="abs-card">
+          <span class="exercise-name">Abs/Core</span>
+          <span class="exercise-progress"><span id="abs-done">0</span> / <span id="abs-target">0</span></span>
+          <button class="plus-btn" onclick="addRep('abs')">+1</button>
+        </div>
+      </div>
+<button class="settings-btn" onclick="openSettings()">⚙️ Settings</button>
+      <p class="credit-footer">⚡ Forged by MOHD HAMDAN</p>
+    </div>
+
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
