@@ -32,6 +32,28 @@ function calculateRank(totalReps) {
   return 'E';
 }
 
+// Surprise Quest templates (Solo Leveling style)
+const questTemplates = [
+  { exercise: 'pushups', title: '🌌 Hidden Quest: The Iron Trial', description: 'The System has sensed untapped strength within you. Complete the additional Pushups to claim your reward.' },
+  { exercise: 'squats', title: '🌌 Hidden Quest: Foundation of Power', description: 'A test of your lower-body resolve. Complete the additional Squats to prove your strength.' },
+  { exercise: 'abs', title: '🌌 Hidden Quest: Core Awakening', description: 'True power begins at the core. Complete the additional Abs reps to unlock your reward.' }
+];
+
+function generateQuest(user) {
+  const template = questTemplates[Math.floor(Math.random() * questTemplates.length)];
+  const baseMax = user.maxRecords ? user.maxRecords[template.exercise] : 15;
+  const targetAmount = Math.max(10, Math.round(baseMax * 1.5));
+
+  return {
+    title: template.title,
+    description: template.description,
+    exercise: template.exercise,
+    targetAmount: targetAmount,
+    progress: 0,
+    assignedDate: getTodayDateString()
+  };
+}
+
 function getUser() {
   let user = JSON.parse(fs.readFileSync(DATA_FILE, 'utf-8'));
 
@@ -54,6 +76,14 @@ function getUser() {
       abs: user.maxRecords ? user.maxRecords.abs : 0
     };
   }
+  if (user.activeQuest === undefined) user.activeQuest = null;
+  if (user.lastQuestDate === undefined) user.lastQuestDate = null;
+  if (user.mysteryBoxAvailable === undefined) user.mysteryBoxAvailable = false;
+  if (user.lastMysteryBoxStreak === undefined) user.lastMysteryBoxStreak = 0;
+  if (user.streakShield === undefined) user.streakShield = false;
+  if (user.todayRunningKm === undefined) user.todayRunningKm = 0;
+  if (user.totalRunningKm === undefined) user.totalRunningKm = 0;
+  if (user.personalBestRun === undefined) user.personalBestRun = 0;
 
   const today = getTodayDateString();
 
@@ -62,13 +92,38 @@ function getUser() {
     
      
 if (!user.dayCompletedToday && !user.isRestDayToday) {
-      user.streak = 0;
-      user.todayTarget.pushups = Math.round(user.todayTarget.pushups * 1.15);
-      user.todayTarget.squats = Math.round(user.todayTarget.squats * 1.15);
-      user.todayTarget.abs = Math.round(user.todayTarget.abs * 1.15);
-      user.history.push({ date: user.lastActiveDate, status: 'missed' });
+      if (user.streakShield) {
+        user.streakShield = false;
+        user.history.push({
+          date: user.lastActiveDate,
+          status: 'shielded',
+          reps: {
+            pushups: user.todayProgress.pushups,
+            squats: user.todayProgress.squats,
+            abs: user.todayProgress.abs
+          }
+        });
+      } else {
+        user.streak = 0;
+        user.todayTarget.pushups = Math.round(user.todayTarget.pushups * 1.15);
+        user.todayTarget.squats = Math.round(user.todayTarget.squats * 1.15);
+        user.todayTarget.abs = Math.round(user.todayTarget.abs * 1.15);
+        user.history.push({
+          date: user.lastActiveDate,
+          status: 'missed',
+          reps: {
+            pushups: user.todayProgress.pushups,
+            squats: user.todayProgress.squats,
+            abs: user.todayProgress.abs
+          }
+        });
+      }
     } else if (user.isRestDayToday) {
-      user.history.push({ date: user.lastActiveDate, status: 'rest' });
+      user.history.push({
+        date: user.lastActiveDate,
+        status: 'rest',
+        reps: { pushups: 0, squats: 0, abs: 0 }
+      });
     }
     user.todayProgress = { pushups: 0, squats: 0, abs: 0 };
     user.dayCompletedToday = false;
@@ -77,6 +132,20 @@ if (!user.dayCompletedToday && !user.isRestDayToday) {
 
     user.waterCount = 0;
     user.sleepHours = null;
+    user.todayRunningKm = 0;
+
+    if (!user.activeQuest) {
+      const daysSinceLastQuest = user.lastQuestDate
+        ? Math.floor((new Date(today) - new Date(user.lastQuestDate)) / (1000 * 60 * 60 * 24))
+        : 999;
+
+      if (daysSinceLastQuest >= 10) {
+        const chance = Math.random();
+        if (chance < (1 / 15)) {
+          user.activeQuest = generateQuest(user);
+        }
+      }
+    }
 
     fs.writeFileSync(DATA_FILE, JSON.stringify(user, null, 2));
   }
@@ -133,7 +202,15 @@ app.post('/api/user', (req, res) => {
     sleepHours: null,
     isRestDayToday: false,
     lastRestDayUsed: null,
-    hasSeenIntro: false
+    hasSeenIntro: false,
+    activeQuest: null,
+    lastQuestDate: null,
+    mysteryBoxAvailable: false,
+    lastMysteryBoxStreak: 0,
+    streakShield: false,
+    todayRunningKm: 0,
+    totalRunningKm: 0,
+    personalBestRun: 0
   };
 
   fs.writeFileSync(DATA_FILE, JSON.stringify(userData, null, 2));
@@ -175,7 +252,20 @@ app.post('/api/progress', (req, res) => {
         user.personalBest[ex] = user.todayProgress[ex];
       }
     });
-    user.history.push({ date: getTodayDateString(), status: 'completed' });
+    user.history.push({
+      date: getTodayDateString(),
+      status: 'completed',
+      reps: {
+        pushups: user.todayProgress.pushups,
+        squats: user.todayProgress.squats,
+        abs: user.todayProgress.abs
+      }
+    });
+
+    if (user.streak % 7 === 0 && user.lastMysteryBoxStreak !== user.streak) {
+      user.mysteryBoxAvailable = true;
+      user.lastMysteryBoxStreak = user.streak;
+    }
   }
 
   const rankedUp = user.rank !== rankBefore;
@@ -235,6 +325,163 @@ app.get('/api/history', (req, res) => {
   const user = getUser();
   res.json({ history: user.history });
 });
+
+// GET - weekly report bhejo (last 7 din ka summary)
+app.get('/api/weekly-report', (req, res) => {
+  const user = getUser();
+
+  const last7Dates = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date();
+    d.setDate(d.getDate() - i);
+    last7Dates.push(d.toISOString().split('T')[0]);
+  }
+
+  const weekEntries = user.history.filter(entry => last7Dates.includes(entry.date));
+
+  let daysCompleted = 0;
+  let daysMissed = 0;
+  let daysRest = 0;
+  const totalReps = { pushups: 0, squats: 0, abs: 0 };
+
+  weekEntries.forEach(entry => {
+    if (entry.status === 'completed') daysCompleted++;
+    if (entry.status === 'missed') daysMissed++;
+    if (entry.status === 'rest') daysRest++;
+
+    if (entry.reps) {
+      totalReps.pushups += entry.reps.pushups || 0;
+      totalReps.squats += entry.reps.squats || 0;
+      totalReps.abs += entry.reps.abs || 0;
+    }
+  });
+
+  const today = getTodayDateString();
+  const todayAlreadyInHistory = weekEntries.some(e => e.date === today);
+  if (!todayAlreadyInHistory) {
+    totalReps.pushups += user.todayProgress.pushups;
+    totalReps.squats += user.todayProgress.squats;
+    totalReps.abs += user.todayProgress.abs;
+  }
+
+  const totalRepsAll = totalReps.pushups + totalReps.squats + totalReps.abs;
+  const daysTracked = weekEntries.length + (todayAlreadyInHistory ? 0 : 1);
+
+  res.json({
+    daysCompleted,
+    daysMissed,
+    daysRest,
+    daysTracked,
+    totalReps,
+    totalRepsAll,
+    currentStreak: user.streak
+  });
+});
+
+// POST - Surprise Quest progress add karo
+app.post('/api/quest-progress', (req, res) => {
+  const user = getUser();
+
+  if (!user.activeQuest) {
+    return res.json({ success: false, reason: 'No active quest' });
+  }
+
+  user.activeQuest.progress += 1;
+
+  let questCompleted = false;
+  let bonusReps = 0;
+
+  if (user.activeQuest.progress >= user.activeQuest.targetAmount) {
+    questCompleted = true;
+    const exercise = user.activeQuest.exercise;
+    bonusReps = Math.round(user.activeQuest.targetAmount * 0.3);
+
+    user.totalReps[exercise] += bonusReps;
+
+    const totalAllReps = user.totalReps.pushups + user.totalReps.squats + user.totalReps.abs;
+    user.rank = calculateRank(totalAllReps);
+
+    user.activeQuest = null;
+    user.lastQuestDate = getTodayDateString();
+  }
+
+  fs.writeFileSync(DATA_FILE, JSON.stringify(user, null, 2));
+  res.json({ success: true, user: user, questCompleted: questCompleted, bonusReps: bonusReps });
+});
+
+// POST - Mystery Box kholo (random reward)
+app.post('/api/mystery-box', (req, res) => {
+  const user = getUser();
+
+  if (!user.mysteryBoxAvailable) {
+    return res.json({ success: false, reason: 'No mystery box available' });
+  }
+
+  const rewardTypes = ['bonusReps', 'streakShield', 'targetMercy', 'rankBoost'];
+  const weights = [40, 25, 25, 10];
+  let rand = Math.random() * 100;
+  let chosen = rewardTypes[0];
+  let cumulative = 0;
+  for (let i = 0; i < rewardTypes.length; i++) {
+    cumulative += weights[i];
+    if (rand <= cumulative) {
+      chosen = rewardTypes[i];
+      break;
+    }
+  }
+
+  let rewardMessage = '';
+
+  if (chosen === 'bonusReps') {
+    const exercises = ['pushups', 'squats', 'abs'];
+    const ex = exercises[Math.floor(Math.random() * exercises.length)];
+    const amount = Math.floor(Math.random() * 11) + 10;
+    user.totalReps[ex] += amount;
+    rewardMessage = `💪 Power Surge! +${amount} bonus ${ex} added to your total strength.`;
+  } else if (chosen === 'streakShield') {
+    user.streakShield = true;
+    rewardMessage = `🛡️ Streak Shield acquired! Your next missed day will NOT break your streak.`;
+  } else if (chosen === 'targetMercy') {
+    user.todayTarget.pushups = Math.max(5, Math.round(user.todayTarget.pushups * 0.8));
+    user.todayTarget.squats = Math.max(5, Math.round(user.todayTarget.squats * 0.8));
+    user.todayTarget.abs = Math.max(5, Math.round(user.todayTarget.abs * 0.8));
+    rewardMessage = `⚡ The System eases your burden. Today's targets reduced by 20%.`;
+  } else if (chosen === 'rankBoost') {
+    user.totalReps.pushups += 10;
+    user.totalReps.squats += 10;
+    user.totalReps.abs += 10;
+    rewardMessage = `🌟 RARE REWARD! +10 bonus reps across ALL exercises. The System is impressed.`;
+  }
+
+  const totalAllReps = user.totalReps.pushups + user.totalReps.squats + user.totalReps.abs;
+  user.rank = calculateRank(totalAllReps);
+  user.mysteryBoxAvailable = false;
+
+  fs.writeFileSync(DATA_FILE, JSON.stringify(user, null, 2));
+  res.json({ success: true, user: user, rewardMessage: rewardMessage });
+});
+
+// POST - Running log karo (KM add karo)
+app.post('/api/running', (req, res) => {
+  const { km } = req.body;
+  const user = getUser();
+  const kmValue = parseFloat(km);
+
+  if (isNaN(kmValue) || kmValue <= 0) {
+    return res.json({ success: false, reason: 'Invalid distance' });
+  }
+
+  user.todayRunningKm += kmValue;
+  user.totalRunningKm += kmValue;
+
+  if (kmValue > user.personalBestRun) {
+    user.personalBestRun = kmValue;
+  }
+
+  fs.writeFileSync(DATA_FILE, JSON.stringify(user, null, 2));
+  res.json({ success: true, user: user });
+});
+
 app.listen(PORT, () => {
   console.log(`Server running at http://localhost:${PORT}`);
 });// GET - poora data export karo (backup ke liye)

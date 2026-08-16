@@ -14,7 +14,18 @@
 <body>
 
   <div class="grid-bg"></div>
-<!-- LEVEL UP OVERLAY -->
+
+  <!-- SURPRISE QUEST OVERLAY (blocking - no close button) -->
+  <div id="quest-overlay" class="intro-modal hidden">
+    <div class="intro-box">
+      <h2 id="quest-title" class="intro-title">🌌 Hidden Quest</h2>
+      <p id="quest-description" style="color:#7fd8e0; font-family:'Rajdhani',sans-serif; margin-bottom:15px;"></p>
+      <p id="quest-progress-text" style="color:#00f3ff; font-family:'Orbitron',sans-serif; font-size:1.3rem; margin-bottom:15px;"></p>
+      <button class="plus-btn" onclick="addQuestProgress()" style="width:100%; padding:12px;">+1</button>
+    </div>
+  </div>
+
+  <!-- LEVEL UP OVERLAY -->
   <div id="levelup-overlay" class="levelup-overlay hidden">
     <div class="levelup-content">
       <p class="levelup-label">RANK UP</p>
@@ -109,6 +120,8 @@
         🔥 Streak: <span id="streak-value">0</span> days
       </div>
 
+      <button id="mystery-box-btn" class="settings-btn hidden" onclick="openMysteryBox()" style="background: linear-gradient(90deg, #00f3ff, #7b2ff7); color:#0a0e14; font-weight:700;">🎁 Open Mystery Box!</button>
+
       <div class="pb-section">
         <h2 class="pb-title">Personal Bests</h2>
         <div class="pb-row">
@@ -150,6 +163,14 @@
             <button class="sleep-btn" onclick="setSleep(9)">9h+</button>
           </div>
           <span id="sleep-display" class="tracker-value"></span>
+        </div><div class="tracker-box">
+          <span class="tracker-label">🏃 Running</span>
+          <span class="tracker-value">Today: <span id="running-today">0</span> km</span>
+          <div style="display:flex; gap:5px; margin-top:8px;">
+            <input type="number" id="running-input" step="0.1" placeholder="KM" style="width:70px; padding:6px; background:#0a1a1e; border:1px solid #00f3ff; color:#00f3ff; border-radius:4px;">
+            <button class="plus-btn" onclick="logRunning()" style="padding:6px 12px; font-size:0.85rem;">Log Run</button>
+          </div>
+          <span style="color:#7fd8e0; font-size:0.8rem; margin-top:5px; display:block;">Best: <span id="running-best">0</span> km</span>
         </div>
       </div>
 
@@ -174,10 +195,36 @@
           <button class="plus-btn" onclick="addRep('abs')">+1</button>
         </div>
       </div>
-<button class="settings-btn" onclick="openSettings()">⚙️ Settings</button>
+<button class="settings-btn" onclick="openWeeklyReport()">📊 Weekly Report</button>
+      <button class="settings-btn" onclick="openSettings()">⚙️ Settings</button>
       <p class="credit-footer">⚡ Forged by MOHD HAMDAN</p>
     </div>
 
+  </div>
+<!-- WEEKLY REPORT MODAL -->
+  <div id="weekly-report-modal" class="intro-modal hidden">
+    <div class="intro-box">
+      <h2 class="intro-title">📊 Weekly Report</h2>
+      <div class="settings-options">
+        <p id="wr-days-tracked" style="color:#00f3ff; font-family:'Rajdhani',sans-serif; font-size:1.1rem;"></p>
+        <p id="wr-days-completed" style="color:#7fd8e0; font-family:'Rajdhani',sans-serif;"></p>
+        <p id="wr-days-missed" style="color:#7fd8e0; font-family:'Rajdhani',sans-serif;"></p>
+        <p id="wr-days-rest" style="color:#7fd8e0; font-family:'Rajdhani',sans-serif;"></p>
+        <p id="wr-total-reps" style="color:#00f3ff; font-family:'Rajdhani',sans-serif; font-size:1.1rem; margin-top:10px;"></p>
+        <p id="wr-breakdown" style="color:#7fd8e0; font-family:'Rajdhani',sans-serif; font-size:0.9rem;"></p>
+        <p id="wr-streak" style="color:#7fd8e0; font-family:'Rajdhani',sans-serif;"></p>
+      </div>
+      <button class="intro-close-btn" onclick="closeWeeklyReport()">Close</button>
+    </div>
+  </div>
+
+  <!-- MYSTERY BOX REVEAL MODAL -->
+  <div id="mystery-reveal-modal" class="intro-modal hidden">
+    <div class="intro-box">
+      <h2 class="intro-title">🎁 Mystery Box Opened!</h2>
+      <p id="mystery-reward-text" style="color:#00f3ff; font-family:'Rajdhani',sans-serif; font-size:1.1rem; margin:15px 0;"></p>
+      <button class="intro-close-btn" onclick="closeMysteryReveal()">Claim Reward</button>
+    </div>
   </div>
 
   <script src="script.js"></script>
