@@ -96,6 +96,20 @@
       body{padding-bottom:28px}
       .dock{display:none}
     }
+
+    .sys-modal{
+      position:fixed;inset:0;z-index:80;display:none;place-items:center;padding:18px;
+      background:rgba(3,6,14,.78);backdrop-filter:blur(6px);
+    }
+    .sys-modal.show{display:grid}
+    .sys-box{
+      width:min(420px,100%);background:#0a1324;border:1.5px solid var(--cyan);
+      border-radius:18px;padding:22px;text-align:center;
+      box-shadow:0 0 36px rgba(0,229,255,.32);
+    }
+    .sys-tag{font-size:11px;letter-spacing:2px;color:var(--cyan);text-transform:uppercase;margin-bottom:6px}
+    .sys-title{font-size:28px;font-weight:900;color:#fff;margin-bottom:8px}
+    .sys-desc{font-size:14px;color:var(--muted);margin-bottom:16px}
   </style>
 </head>
 <body>
@@ -270,10 +284,47 @@
   <button data-tab="sys" onclick="openTab('sys')"><span class="ico">⚙️</span>System</button>
 </nav>
 
+<div id="sysModal" class="sys-modal" onclick="closeSysModal()">
+  <div class="sys-box" onclick="event.stopPropagation()">
+    <div class="sys-tag">SYSTEM NOTIFICATION</div>
+    <div id="sysModalTitle" class="sys-title">LEVEL UP!</div>
+    <div id="sysModalDesc" class="sys-desc">You have reached Level 2.</div>
+    <button class="primary" onclick="closeSysModal()">ACCEPT</button>
+  </div>
+</div>
+
 <script>
 const PRAYERS = ['Fajr','Zuhr','Asr','Maghrib','Isha'];
 const KEY = 'the_system_hamdan_v1';
 let audioCtx = null;
+let prevLvl = null, prevRank = null;
+
+function levelUpChime(isRankUp = false){
+  if(state.muted) return;
+  try{
+    audioCtx = audioCtx || new (window.AudioContext||window.webkitAudioContext)();
+    const notes = isRankUp ? [523.25, 659.25, 783.99, 1046.5, 1318.5] : [523.25, 659.25, 783.99, 1046.5];
+    notes.forEach((freq, i) => {
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      const t = audioCtx.currentTime + i * 0.09;
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(0.08, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(t); o.stop(t + 0.24);
+    });
+  }catch{}
+}
+
+function showSysModal(title, desc){
+  document.getElementById('sysModalTitle').textContent = title;
+  document.getElementById('sysModalDesc').textContent = desc;
+  document.getElementById('sysModal').classList.add('show');
+}
+function closeSysModal(){
+  document.getElementById('sysModal').classList.remove('show');
+}
 
 const defaultState = () => ({
   date: todayStr(),
@@ -419,6 +470,18 @@ function render(){
 
   document.getElementById('lvl').textContent = lvl;
   document.getElementById('rank').textContent = rank;
+  if(prevLvl !== null && (lvl > prevLvl || rank !== prevRank)){
+    const isRankUp = rank !== prevRank;
+    levelUpChime(isRankUp);
+    showSysModal(
+      isRankUp ? `RANK UP: ${rank}` : `LEVEL UP: Lv.${lvl}`,
+      isRankUp ? `Hunter Rank ${prevRank} → ${rank} unlocked.` : `Level ${prevLvl} → ${lvl} reached.`
+    );
+    logEvent(isRankUp ? `RANK UP to ${rank}!` : `LEVEL UP to Lv.${lvl}!`);
+  }
+  prevLvl = lvl;
+  prevRank = rank;
+
   document.getElementById('xp').textContent = state.xp;
   document.getElementById('xpLabel').textContent = `${rem} / 100`;
   document.getElementById('xpBar').style.width = `${rem}%`;
