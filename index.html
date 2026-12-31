@@ -2,48 +2,70 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#00e5ff" />
-  <link rel="manifest" href="./manifest.json" /><link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
-<link rel="apple-touch-icon" href="./icon-192.png" />
-
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
   <title>THE SYSTEM — Hafiz Mohd Hamdan</title>
   <style>
     :root{
-      --bg:#060911; --panel:#0d1424; --line:#1e3a5f; --cyan:#00e5ff;
-      --text:#e6f1ff; --muted:#8ba3c7; --ok:#22c55e; --warn:#f59e0b; --bad:#ef4444;
+      --bg:#050811; --panel:rgba(12,21,38,.9); --line:#1f436b; --cyan:#00e5ff;
+      --cyan-soft:rgba(0,229,255,.14); --text:#eaf4ff; --muted:#89a5c9;
+      --ok:#22c55e; --warn:#f59e0b; --bad:#ef4444;
     }
     *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-    body{background:var(--bg);color:var(--text);padding:16px;line-height:1.45}
+    body{
+      background:radial-gradient(circle at 50% -10%, rgba(0,229,255,.16), transparent 55%), var(--bg);
+      color:var(--text);padding:14px 14px 92px;line-height:1.45;min-height:100dvh;
+    }
     .wrap{max-width:920px;margin:0 auto}
-    .top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;
-      background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:14px}
+    .top{
+      display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;
+      background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px;
+      margin-bottom:14px;box-shadow:0 0 24px rgba(0,229,255,.08);
+    }
     .brand{display:flex;align-items:center;gap:12px}
-    .hex{width:44px;height:44px;border-radius:12px;background:rgba(0,229,255,.12);
-      border:1px solid var(--cyan);display:grid;place-items:center;color:var(--cyan);font-weight:800;font-size:20px}
-    h1{font-size:18px;letter-spacing:1px;color:var(--cyan)}
+    .hex{
+      width:46px;height:46px;border-radius:14px;background:var(--cyan-soft);
+      border:1.5px solid var(--cyan);display:grid;place-items:center;color:var(--cyan);
+      font-weight:900;font-size:21px;box-shadow:0 0 16px rgba(0,229,255,.28);
+    }
+    h1{font-size:18px;letter-spacing:1.2px;color:var(--cyan)}
     .sub{font-size:12px;color:var(--muted)}
     .btns{display:flex;flex-wrap:wrap;gap:8px}
-    button{background:#12223b;color:var(--text);border:1px solid var(--line);border-radius:9px;
-      padding:8px 12px;font-size:13px;cursor:pointer}
-    button:hover{border-color:var(--cyan)}
-    button.primary{background:rgba(0,229,255,.16);border-color:var(--cyan);color:#fff;font-weight:600}
-    .tabs{display:flex;gap:8px;overflow-x:auto;margin-bottom:14px}
-    .tab{white-space:nowrap}
-    .tab.active{background:rgba(0,229,255,.2);border-color:var(--cyan);color:var(--cyan)}
+    button{
+      background:#102038;color:var(--text);border:1px solid var(--line);border-radius:10px;
+      padding:8px 12px;font-size:13px;cursor:pointer;transition:.15s ease;
+    }
+    button:hover{border-color:var(--cyan);box-shadow:0 0 10px rgba(0,229,255,.16)}
+    button:active{transform:scale(.97)}
+    button.primary{background:rgba(0,229,255,.18);border-color:var(--cyan);color:#fff;font-weight:600}
+
+    .tabs{display:flex;gap:8px;overflow-x:auto;margin-bottom:14px;padding-bottom:2px}
+    .tab{
+      display:flex;align-items:center;gap:7px;white-space:nowrap;
+      background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:9px 13px;
+    }
+    .tab.active{background:rgba(0,229,255,.2);border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 14px rgba(0,229,255,.18)}
+
     .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-bottom:14px}
-    .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
-    .card h2{font-size:14px;color:var(--cyan);margin-bottom:8px;text-transform:uppercase;letter-spacing:.6px}
+    .card{
+      background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.04);
+    }
+    .card h2{font-size:13px;color:var(--cyan);margin-bottom:8px;text-transform:uppercase;letter-spacing:.7px}
     .stat{font-size:26px;font-weight:800}
-    .bar{height:8px;background:#09101d;border-radius:999px;overflow:hidden;margin-top:8px;border:1px solid #172b48}
-    .bar>i{display:block;height:100%;background:var(--cyan);width:0%}
-    .alert{border:1px solid rgba(239,68,68,.55);background:rgba(239,68,68,.12);color:#fecaca;
-      padding:10px 12px;border-radius:12px;margin-bottom:14px;font-size:13px;display:none}
+    .bar{height:9px;background:#08101c;border-radius:999px;overflow:hidden;margin-top:8px;border:1px solid #183252}
+    .bar>i{display:block;height:100%;background:linear-gradient(90deg,#0099ff,var(--cyan));width:0%}
+    .alert{
+      border:1px solid rgba(239,68,68,.6);background:rgba(239,68,68,.14);color:#fecaca;
+      padding:10px 12px;border-radius:12px;margin-bottom:14px;font-size:13px;display:none;
+    }
     .alert.show{display:block}
-    .row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;
-      padding:9px 0;border-bottom:1px solid rgba(30,58,95,.5)}
+    .row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid rgba(31,67,107,.5)}
     .row:last-child{border-bottom:none}
-    input,select{background:#08101c;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:13px}
+    input,select{background:#070f1b;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:7px 10px;font-size:13px}
     .pill{font-size:11px;padding:3px 8px;border-radius:999px;border:1px solid var(--line)}
     .ok{color:#86efac;border-color:rgba(34,197,94,.4)}
     .warn{color:#fde68a;border-color:rgba(245,158,11,.4)}
@@ -52,22 +74,44 @@
     .logs{max-height:220px;overflow:auto;font-size:12px;color:var(--muted)}
     .foot{text-align:center;color:var(--muted);font-size:12px;margin-top:18px}
     .panel{display:none}.panel.active{display:block}
+
+    .dock{
+      position:fixed;left:0;right:0;bottom:0;z-index:40;
+      display:grid;grid-template-columns:repeat(4,1fr);gap:6px;
+      padding:8px 10px calc(8px + env(safe-area-inset-bottom));
+      background:rgba(6,11,22,.92);backdrop-filter:blur(12px);
+      border-top:1px solid var(--line);
+    }
+    .dock button{
+      display:flex;flex-direction:column;align-items:center;gap:2px;
+      background:transparent;border:1px solid transparent;border-radius:12px;
+      padding:6px 4px;font-size:11px;color:var(--muted);
+    }
+    .dock button .ico{font-size:18px;line-height:1}
+    .dock button.active{
+      color:var(--cyan);background:var(--cyan-soft);border-color:rgba(0,229,255,.45);
+      box-shadow:0 0 12px rgba(0,229,255,.16);
+    }
+    @media (min-width:768px){
+      body{padding-bottom:28px}
+      .dock{display:none}
+    }
   </style>
 </head>
 <body>
 <div class="wrap">
   <div class="top">
     <div class="brand">
-      <div class="hex">S</div>
+      <div class="hex">⚡</div>
       <div>
         <h1>THE SYSTEM</h1>
         <div class="sub">Player: Hafiz Mohd Hamdan • Rank <b id="rank">E</b> • Lv.<b id="lvl">1</b> (<span id="xp">0</span> XP)</div>
       </div>
     </div>
     <div class="btns">
-      <button id="muteBtn" onclick="toggleMute()">Sound: ON</button>
-      <button onclick="askNotif()">Enable Notif</button>
-      <button class="primary" onclick="sendPendingAlert()">Check Pending</button>
+      <button id="muteBtn" onclick="toggleMute()">🔊 Sound: ON</button>
+      <button onclick="askNotif()">🔔 Notif</button>
+      <button class="primary" onclick="sendPendingAlert()">⚡ Check Pending</button>
     </div>
   </div>
 
@@ -76,51 +120,51 @@
   </div>
 
   <div class="tabs">
-    <button class="tab active" onclick="openTab('dash',this)">Status</button>
-    <button class="tab" onclick="openTab('deen',this)">Namaz & Deen</button>
-    <button class="tab" onclick="openTab('fit',this)">Workouts & Health</button>
-    <button class="tab" onclick="openTab('sys',this)">Reminders & Backup</button>
+    <button class="tab active" data-tab="dash" onclick="openTab('dash')">📊 Status</button>
+    <button class="tab" data-tab="deen" onclick="openTab('deen')">🕌 Deen</button>
+    <button class="tab" data-tab="fit" onclick="openTab('fit')">🏋️ Exercise</button>
+    <button class="tab" data-tab="sys" onclick="openTab('sys')">⚙️ System</button>
   </div>
 
   <div id="dash" class="panel active">
     <div class="grid">
       <div class="card">
-        <h2>Midnight Countdown</h2>
+        <h2>⏳ Midnight Countdown</h2>
         <div class="stat" id="cd">--:--:--</div>
         <div class="sub">12:00 AM tak daily quests poore karo</div>
       </div>
       <div class="card">
-        <h2>XP Progress</h2>
+        <h2>✨ XP Progress</h2>
         <div class="stat" id="xpLabel">0 / 100</div>
         <div class="bar"><i id="xpBar"></i></div>
       </div>
       <div class="card">
-        <h2>Pending Queue</h2>
+        <h2>📋 Pending Queue</h2>
         <div class="stat" id="pendingCount">0</div>
         <div class="sub" id="pendingList">Sab clear</div>
       </div>
     </div>
 
     <div class="card" style="margin-bottom:14px">
-      <h2>Daily Quran Aayat</h2>
+      <h2>📖 Daily Quran Aayat</h2>
       <div class="arabic">إِنَّ مَعَ الْعُسْرِ يُسْرًا</div>
       <div>Beshak mushkil ke saath aasani hai. (Surah Ash-Sharh 94:6)</div>
     </div>
 
     <div class="card">
-      <h2>Recent Logs (Date & Time)</h2>
+      <h2>🕒 Recent Logs (Date & Time)</h2>
       <div class="logs" id="logs"></div>
     </div>
   </div>
 
   <div id="deen" class="panel">
     <div class="card" style="margin-bottom:14px">
-      <h2>5 Time Namaz</h2>
+      <h2>🕌 5 Time Namaz</h2>
       <div id="namazList"></div>
     </div>
     <div class="grid">
       <div class="card">
-        <h2>100x Dua / Tasbeeh</h2>
+        <h2>📿 100x Dua / Tasbeeh</h2>
         <div class="stat"><span id="duaCnt">0</span> / 100</div>
         <div class="btns" style="margin-top:10px">
           <button class="primary" onclick="addDua(1)">+1 Tap</button>
@@ -129,7 +173,7 @@
         </div>
       </div>
       <div class="card">
-        <h2>Quran Recitation</h2>
+        <h2>📖 Quran Recitation</h2>
         <div class="btns" style="margin-bottom:10px">
           <input id="quranPages" type="number" min="0" placeholder="Pages / Ruku" style="width:130px" />
           <button class="primary" onclick="saveQuran()">Save</button>
@@ -142,7 +186,7 @@
   <div id="fit" class="panel">
     <div class="grid">
       <div class="card">
-        <h2>Smartwatch Steps</h2>
+        <h2>⌚ Smartwatch Steps</h2>
         <div class="btns">
           <input id="stepsInp" type="number" min="0" placeholder="Steps" style="width:130px" />
           <button class="primary" onclick="saveMetric('steps','stepsInp','Steps')">Save</button>
@@ -150,7 +194,7 @@
         <div class="sub" style="margin-top:8px" id="stepsVal">0 steps</div>
       </div>
       <div class="card">
-        <h2>Push-ups</h2>
+        <h2>💪 Push-ups</h2>
         <div class="btns">
           <input id="pushInp" type="number" min="0" placeholder="Count" style="width:110px" />
           <button class="primary" onclick="addWorkout('pushups','pushInp','Push-ups')">Log</button>
@@ -158,7 +202,7 @@
         <div class="sub" style="margin-top:8px" id="pushVal">0 total today</div>
       </div>
       <div class="card">
-        <h2>Squats & Pull-ups</h2>
+        <h2>🦵 Squats & Pull-ups</h2>
         <div class="btns" style="margin-bottom:8px">
           <input id="sqInp" type="number" min="0" placeholder="Squats" style="width:100px" />
           <button class="primary" onclick="addWorkout('squats','sqInp','Squats')">Log</button>
@@ -169,14 +213,14 @@
         </div>
       </div>
       <div class="card">
-        <h2>Six-Pack Abs</h2>
+        <h2>🔥 Six-Pack Abs</h2>
         <div class="btns">
           <input id="absInp" type="number" min="0" placeholder="Reps/Sec" style="width:120px" />
           <button class="primary" onclick="addWorkout('abs','absInp','Six-Pack Abs')">Log</button>
         </div>
       </div>
       <div class="card">
-        <h2>Water (Glasses)</h2>
+        <h2>💧 Water (Glasses)</h2>
         <div class="btns">
           <button class="primary" onclick="addWater(1)">+1 Glass</button>
           <button onclick="addWater(2)">+2</button>
@@ -184,7 +228,7 @@
         <div class="sub" style="margin-top:8px" id="waterVal">0 / 8 glasses</div>
       </div>
       <div class="card">
-        <h2>Sleep & Weight</h2>
+        <h2>😴 Sleep & ⚖️ Weight</h2>
         <div class="btns" style="margin-bottom:8px">
           <input id="sleepInp" type="number" step="0.5" min="0" placeholder="Sleep hrs" style="width:110px" />
           <button class="primary" onclick="saveMetric('sleep','sleepInp','Sleep')">Save</button>
@@ -199,7 +243,7 @@
 
   <div id="sys" class="panel">
     <div class="card" style="margin-bottom:14px">
-      <h2>Pending Reminder Settings</h2>
+      <h2>🔔 Pending Reminder Settings</h2>
       <div class="row">
         <span>Repeat Interval</span>
         <select id="intervalSel" onchange="saveInterval()">
@@ -209,15 +253,22 @@
         </select>
       </div>
       <div class="btns" style="margin-top:10px">
-        <button onclick="togglePenaltyPreview()">Toggle Penalty Preview</button>
-        <button onclick="exportData()">Export JSON</button>
-        <button onclick="resetAll()">Reset All</button>
+        <button onclick="togglePenaltyPreview()">⚠️ Penalty Preview</button>
+        <button onclick="exportData()">💾 Export JSON</button>
+        <button onclick="resetAll()">🗑️ Reset All</button>
       </div>
     </div>
   </div>
 
   <div class="foot">Made by Hamdan • THE SYSTEM PWA</div>
 </div>
+
+<nav class="dock" aria-label="Bottom Navigation">
+  <button class="active" data-tab="dash" onclick="openTab('dash')"><span class="ico">📊</span>Status</button>
+  <button data-tab="deen" onclick="openTab('deen')"><span class="ico">🕌</span>Deen</button>
+  <button data-tab="fit" onclick="openTab('fit')"><span class="ico">🏋️</span>Exercise</button>
+  <button data-tab="sys" onclick="openTab('sys')"><span class="ico">⚙️</span>System</button>
+</nav>
 
 <script>
 const PRAYERS = ['Fajr','Zuhr','Asr','Maghrib','Isha'];
@@ -274,11 +325,10 @@ function beep(freq=660, dur=0.12){
 function logEvent(msg){ state.logs.unshift(`[${nowStamp()}] ${msg}`); state.logs = state.logs.slice(0,40); }
 function addXP(n, reason){ state.xp += n; logEvent(`+${n} XP — ${reason}`); beep(780,0.14); }
 
-function openTab(id, el){
+function openTab(id){
   document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
-  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('[data-tab]').forEach(el=>el.classList.toggle('active', el.dataset.tab === id));
   document.getElementById(id).classList.add('active');
-  el.classList.add('active');
   beep(520,0.06);
 }
 
@@ -372,7 +422,7 @@ function render(){
   document.getElementById('xp').textContent = state.xp;
   document.getElementById('xpLabel').textContent = `${rem} / 100`;
   document.getElementById('xpBar').style.width = `${rem}%`;
-  document.getElementById('muteBtn').textContent = `Sound: ${state.muted ? 'OFF' : 'ON'}`;
+  document.getElementById('muteBtn').textContent = `${state.muted ? '🔇' : '🔊'} Sound: ${state.muted ? 'OFF' : 'ON'}`;
 
   const pending = getPending();
   document.getElementById('pendingCount').textContent = pending.length;
