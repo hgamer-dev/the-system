@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#00e5ff" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>THE SYSTEM — Hafiz Mohd Hamdan</title>
+  <style>
+    :root{
+      --bg:#060911; --panel:#0d1424; --line:#1e3a5f; --cyan:#00e5ff;
+      --text:#e6f1ff; --muted:#8ba3c7; --ok:#22c55e; --warn:#f59e0b; --bad:#ef4444;
+    }
+    *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+    body{background:var(--bg);color:var(--text);padding:16px;line-height:1.45}
+    .wrap{max-width:920px;margin:0 auto}
+    .top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;
+      background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:14px}
+    .brand{display:flex;align-items:center;gap:12px}
+    .hex{width:44px;height:44px;border-radius:12px;background:rgba(0,229,255,.12);
+      border:1px solid var(--cyan);display:grid;place-items:center;color:var(--cyan);font-weight:800;font-size:20px}
+    h1{font-size:18px;letter-spacing:1px;color:var(--cyan)}
+    .sub{font-size:12px;color:var(--muted)}
+    .btns{display:flex;flex-wrap:wrap;gap:8px}
+    button{background:#12223b;color:var(--text);border:1px solid var(--line);border-radius:9px;
+      padding:8px 12px;font-size:13px;cursor:pointer}
+    button:hover{border-color:var(--cyan)}
+    button.primary{background:rgba(0,229,255,.16);border-color:var(--cyan);color:#fff;font-weight:600}
+    .tabs{display:flex;gap:8px;overflow-x:auto;margin-bottom:14px}
+    .tab{white-space:nowrap}
+    .tab.active{background:rgba(0,229,255,.2);border-color:var(--cyan);color:var(--cyan)}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-bottom:14px}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+    .card h2{font-size:14px;color:var(--cyan);margin-bottom:8px;text-transform:uppercase;letter-spacing:.6px}
+    .stat{font-size:26px;font-weight:800}
+    .bar{height:8px;background:#09101d;border-radius:999px;overflow:hidden;margin-top:8px;border:1px solid #172b48}
+    .bar>i{display:block;height:100%;background:var(--cyan);width:0%}
+    .alert{border:1px solid rgba(239,68,68,.55);background:rgba(239,68,68,.12);color:#fecaca;
+      padding:10px 12px;border-radius:12px;margin-bottom:14px;font-size:13px;display:none}
+    .alert.show{display:block}
+    .row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;
+      padding:9px 0;border-bottom:1px solid rgba(30,58,95,.5)}
+    .row:last-child{border-bottom:none}
+    input,select{background:#08101c;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:13px}
+    .pill{font-size:11px;padding:3px 8px;border-radius:999px;border:1px solid var(--line)}
+    .ok{color:#86efac;border-color:rgba(34,197,94,.4)}
+    .warn{color:#fde68a;border-color:rgba(245,158,11,.4)}
+    .bad{color:#fca5a5;border-color:rgba(239,68,68,.4)}
+    .arabic{font-size:22px;text-align:right;direction:rtl;color:#fff;margin-bottom:6px}
+    .logs{max-height:220px;overflow:auto;font-size:12px;color:var(--muted)}
+    .foot{text-align:center;color:var(--muted);font-size:12px;margin-top:18px}
+    .panel{display:none}.panel.active{display:block}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="brand">
+      <div class="hex">S</div>
+      <div>
+        <h1>THE SYSTEM</h1>
+        <div class="sub">Player: Hafiz Mohd Hamdan • Rank <b id="rank">E</b> • Lv.<b id="lvl">1</b> (<span id="xp">0</span> XP)</div>
+      </div>
+    </div>
+    <div class="btns">
+      <button id="muteBtn" onclick="toggleMute()">Sound: ON</button>
+      <button onclick="askNotif()">Enable Notif</button>
+      <button class="primary" onclick="sendPendingAlert()">Check Pending</button>
+    </div>
+  </div>
+
+  <div id="penaltyBox" class="alert">
+    <b>PENALTY ZONE:</b> Midnight ke baad ya pending tasks ki wajah se alert active hai. Namaz, Quran, Dua, ya Workout complete karo.
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="openTab('dash',this)">Status</button>
+    <button class="tab" onclick="openTab('deen',this)">Namaz & Deen</button>
+    <button class="tab" onclick="openTab('fit',this)">Workouts & Health</button>
+    <button class="tab" onclick="openTab('sys',this)">Reminders & Backup</button>
+  </div>
+
+  <div id="dash" class="panel active">
+    <div class="grid">
+      <div class="card">
+        <h2>Midnight Countdown</h2>
+        <div class="stat" id="cd">--:--:--</div>
+        <div class="sub">12:00 AM tak daily quests poore karo</div>
+      </div>
+      <div class="card">
+        <h2>XP Progress</h2>
+        <div class="stat" id="xpLabel">0 / 100</div>
+        <div class="bar"><i id="xpBar"></i></div>
+      </div>
+      <div class="card">
+        <h2>Pending Queue</h2>
+        <div class="stat" id="pendingCount">0</div>
+        <div class="sub" id="pendingList">Sab clear</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:14px">
+      <h2>Daily Quran Aayat</h2>
+      <div class="arabic">إِنَّ مَعَ الْعُسْرِ يُسْرًا</div>
+      <div>Beshak mushkil ke saath aasani hai. (Surah Ash-Sharh 94:6)</div>
+    </div>
+
+    <div class="card">
+      <h2>Recent Logs (Date & Time)</h2>
+      <div class="logs" id="logs"></div>
+    </div>
+  </div>
+
+  <div id="deen" class="panel">
+    <div class="card" style="margin-bottom:14px">
+      <h2>5 Time Namaz</h2>
+      <div id="namazList"></div>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <h2>100x Dua / Tasbeeh</h2>
+        <div class="stat"><span id="duaCnt">0</span> / 100</div>
+        <div class="btns" style="margin-top:10px">
+          <button class="primary" onclick="addDua(1)">+1 Tap</button>
+          <button onclick="addDua(10)">+10</button>
+          <button onclick="resetDua()">Reset</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Quran Recitation</h2>
+        <div class="btns" style="margin-bottom:10px">
+          <input id="quranPages" type="number" min="0" placeholder="Pages / Ruku" style="width:130px" />
+          <button class="primary" onclick="saveQuran()">Save</button>
+        </div>
+        <div class="sub" id="quranStatus">Aaj ka record: Pending</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="fit" class="panel">
+    <div class="grid">
+      <div class="card">
+        <h2>Smartwatch Steps</h2>
+        <div class="btns">
+          <input id="stepsInp" type="number" min="0" placeholder="Steps" style="width:130px" />
+          <button class="primary" onclick="saveMetric('steps','stepsInp','Steps')">Save</button>
+        </div>
+        <div class="sub" style="margin-top:8px" id="stepsVal">0 steps</div>
+      </div>
+      <div class="card">
+        <h2>Push-ups</h2>
+        <div class="btns">
+          <input id="pushInp" type="number" min="0" placeholder="Count" style="width:110px" />
+          <button class="primary" onclick="addWorkout('pushups','pushInp','Push-ups')">Log</button>
+        </div>
+        <div class="sub" style="margin-top:8px" id="pushVal">0 total today</div>
+      </div>
+      <div class="card">
+        <h2>Squats & Pull-ups</h2>
+        <div class="btns" style="margin-bottom:8px">
+          <input id="sqInp" type="number" min="0" placeholder="Squats" style="width:100px" />
+          <button class="primary" onclick="addWorkout('squats','sqInp','Squats')">Log</button>
+        </div>
+        <div class="btns">
+          <input id="plInp" type="number" min="0" placeholder="Pull-ups" style="width:100px" />
+          <button class="primary" onclick="addWorkout('pullups','plInp','Pull-ups')">Log</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Six-Pack Abs</h2>
+        <div class="btns">
+          <input id="absInp" type="number" min="0" placeholder="Reps/Sec" style="width:120px" />
+          <button class="primary" onclick="addWorkout('abs','absInp','Six-Pack Abs')">Log</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Water (Glasses)</h2>
+        <div class="btns">
+          <button class="primary" onclick="addWater(1)">+1 Glass</button>
+          <button onclick="addWater(2)">+2</button>
+        </div>
+        <div class="sub" style="margin-top:8px" id="waterVal">0 / 8 glasses</div>
+      </div>
+      <div class="card">
+        <h2>Sleep & Weight</h2>
+        <div class="btns" style="margin-bottom:8px">
+          <input id="sleepInp" type="number" step="0.5" min="0" placeholder="Sleep hrs" style="width:110px" />
+          <button class="primary" onclick="saveMetric('sleep','sleepInp','Sleep')">Save</button>
+        </div>
+        <div class="btns">
+          <input id="weightInp" type="number" step="0.1" min="0" placeholder="Weight kg" style="width:110px" />
+          <button class="primary" onclick="saveMetric('weight','weightInp','Weight')">Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="sys" class="panel">
+    <div class="card" style="margin-bottom:14px">
+      <h2>Pending Reminder Settings</h2>
+      <div class="row">
+        <span>Repeat Interval</span>
+        <select id="intervalSel" onchange="saveInterval()">
+          <option value="30">Every 30 min</option>
+          <option value="60" selected>Every 1 hour</option>
+          <option value="120">Every 2 hours</option>
+        </select>
+      </div>
+      <div class="btns" style="margin-top:10px">
+        <button onclick="togglePenaltyPreview()">Toggle Penalty Preview</button>
+        <button onclick="exportData()">Export JSON</button>
+        <button onclick="resetAll()">Reset All</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">Made by Hamdan • THE SYSTEM PWA</div>
+</div>
+
+<script>
+const PRAYERS = ['Fajr','Zuhr','Asr','Maghrib','Isha'];
+const KEY = 'the_system_hamdan_v1';
+let audioCtx = null;
+
+const defaultState = () => ({
+  date: todayStr(),
+  xp: 0,
+  muted: false,
+  intervalMin: 60,
+  penaltyPreview: false,
+  namaz: Object.fromEntries(PRAYERS.map(p=>[p,'Pending'])),
+  dua: 0,
+  quranPages: 0,
+  steps: 0,
+  pushups: 0, squats: 0, pullups: 0, abs: 0,
+  water: 0, sleep: 0, weight: 0,
+  logs: []
+});
+
+let state = loadState();
+function todayStr(){ return new Date().toISOString().slice(0,10); }
+function nowStamp(){ return new Date().toLocaleString('en-IN',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}); }
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(!raw) return defaultState();
+    const s = {...defaultState(), ...JSON.parse(raw)};
+    if(s.date !== todayStr()){
+      s.date = todayStr();
+      s.namaz = Object.fromEntries(PRAYERS.map(p=>[p,'Pending']));
+      s.dua = 0; s.quranPages = 0; s.steps = 0;
+      s.pushups = 0; s.squats = 0; s.pullups = 0; s.abs = 0; s.water = 0;
+    }
+    return s;
+  }catch{ return defaultState(); }
+}
+
+function saveState(){ localStorage.setItem(KEY, JSON.stringify(state)); render(); }
+
+function beep(freq=660, dur=0.12){
+  if(state.muted) return;
+  try{
+    audioCtx = audioCtx || new (window.AudioContext||window.webkitAudioContext)();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.frequency.value = freq; g.gain.value = 0.06;
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + dur);
+  }catch{}
+}
+
+function logEvent(msg){ state.logs.unshift(`[${nowStamp()}] ${msg}`); state.logs = state.logs.slice(0,40); }
+function addXP(n, reason){ state.xp += n; logEvent(`+${n} XP — ${reason}`); beep(780,0.14); }
+
+function openTab(id, el){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  el.classList.add('active');
+  beep(520,0.06);
+}
+
+function setNamaz(p, status){
+  state.namaz[p] = status;
+  if(status !== 'Pending') addXP(15, `${p}: ${status}`);
+  else logEvent(`${p} marked Pending`);
+  saveState();
+}
+
+function addDua(n){
+  state.dua = Math.min(100, state.dua + n);
+  beep(620,0.07);
+  if(state.dua === 100) addXP(40, '100x Dua completed');
+  saveState();
+}
+function resetDua(){ state.dua = 0; saveState(); }
+
+function saveQuran(){
+  const v = Number(document.getElementById('quranPages').value || 0);
+  state.quranPages = v;
+  addXP(25, `Quran: ${v} pages/ruku`);
+  saveState();
+}
+
+function addWorkout(field, inpId, label){
+  const v = Number(document.getElementById(inpId).value || 0);
+  if(!v) return;
+  state[field] += v;
+  document.getElementById(inpId).value = '';
+  addXP(15, `${label}: +${v}`);
+  saveState();
+}
+
+function addWater(g){ state.water += g; addXP(10*g, `Water: +${g} glass`); saveState(); }
+
+function saveMetric(field, inpId, label){
+  const v = Number(document.getElementById(inpId).value || 0);
+  if(!v) return;
+  state[field] = v;
+  document.getElementById(inpId).value = '';
+  addXP(15, `${label}: ${v}`);
+  saveState();
+}
+
+function getPending(){
+  const p = [];
+  const missed = PRAYERS.filter(n=>state.namaz[n]==='Pending');
+  if(missed.length) p.push(`Namaz (${missed.join(', ')})`);
+  if(state.dua < 100) p.push('100x Dua');
+  if(state.quranPages <= 0) p.push('Quran');
+  if(state.water < 8) p.push('Paani');
+  if((state.pushups + state.squats + state.pullups + state.abs + state.steps) === 0) p.push('Exercise/Steps');
+  return p;
+}
+
+function askNotif(){
+  if(!('Notification' in window)) return alert('Is browser me notification support nahi hai.');
+  Notification.requestPermission().then(r=>alert('Notification status: ' + r));
+}
+
+function sendPendingAlert(){
+  const pending = getPending();
+  const msg = pending.length ? `Pending: ${pending.join(', ')}` : 'Aaj ke saare quests complete hain!';
+  beep(pending.length ? 300 : 920, 0.25);
+  if('Notification' in window && Notification.permission === 'granted'){
+    new Notification('THE SYSTEM — Reminder', { body: msg });
+  } else {
+    alert(msg);
+  }
+}
+
+function toggleMute(){ state.muted = !state.muted; saveState(); }
+function togglePenaltyPreview(){ state.penaltyPreview = !state.penaltyPreview; beep(240,0.3); saveState(); }
+function saveInterval(){ state.intervalMin = Number(document.getElementById('intervalSel').value); saveState(); }
+function exportData(){
+  const blob = new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = `the-system-backup-${todayStr()}.json`; a.click();
+}
+function resetAll(){ if(confirm('Sab data reset karna hai?')){ localStorage.removeItem(KEY); state = defaultState(); render(); } }
+
+function render(){
+  const lvl = Math.floor(state.xp / 100) + 1;
+  const rem = state.xp % 100;
+  const ranks = ['E','D','C','B','A','S'];
+  const rank = ranks[Math.min(ranks.length-1, Math.floor((lvl-1)/2))];
+
+  document.getElementById('lvl').textContent = lvl;
+  document.getElementById('rank').textContent = rank;
+  document.getElementById('xp').textContent = state.xp;
+  document.getElementById('xpLabel').textContent = `${rem} / 100`;
+  document.getElementById('xpBar').style.width = `${rem}%`;
+  document.getElementById('muteBtn').textContent = `Sound: ${state.muted ? 'OFF' : 'ON'}`;
+
+  const pending = getPending();
+  document.getElementById('pendingCount').textContent = pending.length;
+  document.getElementById('pendingList').textContent = pending.length ? pending.join(', ') : 'Sab clear';
+
+  const isMidnight = new Date().getHours() === 0;
+  document.getElementById('penaltyBox').classList.toggle('show', state.penaltyPreview || (isMidnight && pending.length > 0));
+
+  document.getElementById('namazList').innerHTML = PRAYERS.map(p=>{
+    const st = state.namaz[p];
+    const cls = st==='Ada'?'ok':st==='Qaza'?'warn':'bad';
+    return `<div class="row">
+      <div><b>${p}</b> <span class="pill ${cls}">${st}</span></div>
+      <div class="btns">
+        <button onclick="setNamaz('${p}','Ada')">Ada</button>
+        <button onclick="setNamaz('${p}','Qaza')">Qaza</button>
+        <button onclick="setNamaz('${p}','Pending')">Pending</button>
+      </div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('duaCnt').textContent = state.dua;
+  document.getElementById('quranStatus').textContent = state.quranPages ? `Aaj padha: ${state.quranPages} pages/ruku` : 'Aaj ka record: Pending';
+  document.getElementById('stepsVal').textContent = `${state.steps} steps`;
+  document.getElementById('pushVal').textContent = `${state.pushups} total today (Squats: ${state.squats}, Pull-ups: ${state.pullups}, Abs: ${state.abs})`;
+  document.getElementById('waterVal').textContent = `${state.water} / 8 glasses • Sleep: ${state.sleep}h • Weight: ${state.weight || '--'} kg`;
+  document.getElementById('logs').innerHTML = state.logs.length ? state.logs.map(l=>`<div>${l}</div>`).join('') : 'Koi log nahi hai abhi.';
+}
+
+setInterval(()=>{
+  const n = new Date(), mid = new Date(n);
+  mid.setHours(24,0,0,0);
+  const diff = Math.max(0, mid - n);
+  const h = String(Math.floor(diff/3600000)).padStart(2,'0');
+  const m = String(Math.floor((diff%3600000)/60000)).padStart(2,'0');
+  const s = String(Math.floor((diff%60000)/1000)).padStart(2,'0');
+  document.getElementById('cd').textContent = `${h}:${m}:${s}`;
+}, 1000);
+
+setInterval(()=>{
+  if(Notification.permission === 'granted' && getPending().length){
+    sendPendingAlert();
+  }
+}, state.intervalMin * 60 * 1000);
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+
+render();
+</script>
+</body>
+</html>
